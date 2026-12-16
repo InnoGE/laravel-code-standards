@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace InnoGE\CodeStandards;
 
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Name;
 
@@ -15,6 +17,7 @@ final class NativeFunctions
         'rtrim' => 'rtrim',
         'str_contains' => 'contains',
         'str_ends_with' => 'endsWith',
+        'str_pad' => 'padRight',
         'str_repeat' => 'repeat',
         'str_replace' => 'replace',
         'str_starts_with' => 'startsWith',
@@ -56,6 +59,27 @@ final class NativeFunctions
         $function = $call->name instanceof Name ? $call->name->toLowerString() : '';
         $countsReplacements = $function === 'str_replace' && count($call->args) > 3;
 
+        if ($function === 'str_pad') {
+            return self::padMethodFor($call);
+        }
+
         return $countsReplacements ? null : self::STRING[$function] ?? null;
+    }
+
+    private static function padMethodFor(FuncCall $call): string
+    {
+        foreach ($call->args as $argument) {
+            $constant = $argument instanceof Arg && $argument->value instanceof ConstFetch ? $argument->value->name->toString() : '';
+
+            if ($constant === 'STR_PAD_LEFT') {
+                return 'padLeft';
+            }
+
+            if ($constant === 'STR_PAD_BOTH') {
+                return 'padBoth';
+            }
+        }
+
+        return self::STRING['str_pad'];
     }
 }

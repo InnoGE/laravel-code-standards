@@ -15,7 +15,7 @@ use Rector\Rector\AbstractRector;
 
 final class NativeStringToStrRector extends AbstractRector
 {
-    private const array METHODS_COUNTING_CHARACTERS_INSTEAD_OF_BYTES = ['length', 'position', 'reverse', 'substr', 'substrCount'];
+    private const array METHODS_COUNTING_CHARACTERS_INSTEAD_OF_BYTES = ['length', 'padBoth', 'padLeft', 'padRight', 'position', 'reverse', 'substr', 'substrCount'];
 
     private const array METHODS_REJECTING_AN_EMPTY_NEEDLE = ['contains', 'endsWith', 'startsWith'];
 

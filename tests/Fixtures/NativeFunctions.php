@@ -8,3 +8,5 @@ $isKnown = in_array($value, ['a', 'b'], true);
 $isListed = in_array($value, $mapped, true);
 str_replace('a', 'b', $value, $count);
 $callback = trim(...);
+$left = str_pad($value, 3, '0', STR_PAD_LEFT);
+$right = str_pad($value, 3);

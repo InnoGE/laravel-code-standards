@@ -7,6 +7,10 @@ namespace InnoGE\CodeStandards\Tests;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InnoGE\CodeStandards\NativeFunctions;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\ConstFetch;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Name;
 use PHPUnit\Framework\TestCase;
 
 final class RulesTest extends TestCase
@@ -32,6 +36,8 @@ final class RulesTest extends TestCase
             'NativeFunctions.php:6 innoge.nativeArray',
             'NativeFunctions.php:8 innoge.nativeArray',
             'NativeFunctions.php:10 innoge.nativeString',
+            'NativeFunctions.php:11 innoge.nativeString',
+            'NativeFunctions.php:12 innoge.nativeString',
             'GetAttribute.php:32 innoge.getAttribute',
             'Prose.php:3 innoge.proseComment',
             'Prose.php:18 innoge.proseComment',
@@ -45,6 +51,19 @@ final class RulesTest extends TestCase
             'migration.php:20 innoge.migrationForeignKey',
             'migration.php:23 innoge.migrationDown',
         ], $reported);
+    }
+
+    public function test_str_pad_suggests_the_method_for_its_direction(): void
+    {
+        $suggestionFor = fn (string ...$constants): ?string => NativeFunctions::strMethodFor(new FuncCall(
+            new Name('str_pad'),
+            array_map(fn (string $constant): Arg => new Arg(new ConstFetch(new Name($constant))), $constants),
+        ));
+
+        $this->assertSame('padRight', $suggestionFor());
+        $this->assertSame('padRight', $suggestionFor('STR_PAD_RIGHT'));
+        $this->assertSame('padLeft', $suggestionFor('STR_PAD_LEFT'));
+        $this->assertSame('padBoth', $suggestionFor('STR_PAD_BOTH'));
     }
 
     public function test_every_suggested_method_exists_in_the_oldest_supported_laravel(): void
