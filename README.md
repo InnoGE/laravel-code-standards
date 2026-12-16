@@ -37,6 +37,7 @@ parameters:
         -
             message: '#^(?!InnoGE:)#'
             path: tests/*
+            reportUnmatched: false
 ```
 
 Skip the ignore entry if you already analyse your tests.
@@ -66,8 +67,8 @@ PHPStan then fails on every new violation, and also when a fixed one is still in
 
 Rector leaves these calls to you, because the `Str` method behaves differently:
 
-- `strlen()`, `substr()`, `substr_count()`, `strpos()` and `strrev()` count bytes, `Str` counts characters. Change all
-  offsets of one calculation together, or none.
+- `strlen()`, `str_pad()`, `substr()`, `substr_count()`, `strpos()` and `strrev()` count bytes, `Str` counts characters.
+  Change all offsets of one calculation together, or none.
 - `str_contains()`, `str_starts_with()` and `str_ends_with()` with a variable needle: the native function returns `true`
   for an empty needle, `Str` returns `false`.
 
