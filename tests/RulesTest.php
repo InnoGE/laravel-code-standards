@@ -14,7 +14,7 @@ final class RulesTest extends TestCase
     public function test_the_rules_report_the_expected_lines(): void
     {
         $root = dirname(__DIR__);
-        $result = json_decode((string) shell_exec("{$root}/vendor/bin/phpstan analyse -c {$root}/standards.neon --no-progress --error-format=json {$root}/tests/Fixtures/*.php {$root}/tests/Fixtures/tests"), true);
+        $result = json_decode((string) shell_exec("{$root}/vendor/bin/phpstan analyse -c {$root}/tests/Fixtures/phpstan.neon --no-progress --error-format=json"), true);
 
         $this->assertSame([], $result['errors']);
 

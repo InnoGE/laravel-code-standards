@@ -34,14 +34,14 @@ final class NativeFunctionRule implements Rule
             $collectionMethod = $this->checksLiteralList($function, $call) ? null : NativeFunctions::COLLECTION[$function] ?? null;
 
             if ($strMethod !== null) {
-                $errors[] = RuleErrorBuilder::message("Use Str::{$strMethod}() instead of {$function}().")
+                $errors[] = RuleErrorBuilder::message("InnoGE: Use Str::{$strMethod}() instead of {$function}().")
                     ->identifier('innoge.nativeString')
                     ->line($call->getStartLine())
                     ->build();
             }
 
             if ($collectionMethod !== null) {
-                $errors[] = RuleErrorBuilder::message("Use the Collection method {$collectionMethod}() instead of {$function}().")
+                $errors[] = RuleErrorBuilder::message("InnoGE: Use the Collection method {$collectionMethod}() instead of {$function}().")
                     ->identifier('innoge.nativeArray')
                     ->line($call->getStartLine())
                     ->build();

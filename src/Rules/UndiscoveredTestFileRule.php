@@ -41,7 +41,7 @@ final class UndiscoveredTestFileRule implements Rule
             return [];
         }
 
-        return [RuleErrorBuilder::message('These tests never run: PHPUnit only discovers files ending in Test.php. Rename '.basename($scope->getFile()).'.')
+        return [RuleErrorBuilder::message('InnoGE: These tests never run: PHPUnit only discovers files ending in Test.php. Rename '.basename($scope->getFile()).'.')
             ->identifier('innoge.undiscoveredTestFile')
             ->line($test->getStartLine())
             ->build()];

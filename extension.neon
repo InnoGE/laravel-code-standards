@@ -1,9 +1,3 @@
-# Standalone run: only these rules, no PHPStan level, so it can cover tests and migrations too.
-parameters:
-    customRulesetUsed: true
-    reportUnmatchedIgnoredErrors: false
-    resultCachePath: %tmpDir%/innoge-standards.php
-
 rules:
     - InnoGE\CodeStandards\Rules\NativeFunctionRule
     - InnoGE\CodeStandards\Rules\ModelGetAttributeRule
