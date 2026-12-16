@@ -1,0 +1,5 @@
+parameters:
+    level: 8
+    paths: [src]
+    scanDirectories: [vendor/rector/rector/src, vendor/rector/rector/rules]
+    scanFiles: []
