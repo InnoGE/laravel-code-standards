@@ -1,9 +1,11 @@
 <?php
 
-\Illuminate\Support\Str::trim($a, '/');
-array_map(\Illuminate\Support\Str::trim(...), $a);
-\Illuminate\Support\Str::replace('a', 'b', $a);
-\Illuminate\Support\Str::contains($a, 'b');
+use Illuminate\Support\Str;
+
+Str::trim($a, '/');
+array_map(Str::trim(...), $a);
+Str::replace('a', 'b', $a);
+Str::contains($a, 'b');
 
 mb_strlen($a);
 substr($a, strlen($b));

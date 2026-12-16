@@ -27,7 +27,7 @@ final class MigrationForeignKeyRule implements Rule
             return [];
         }
 
-        return [RuleErrorBuilder::message('No database foreign keys or cascades: use foreignIdFor() without constrained().')
+        return [RuleErrorBuilder::message('InnoGE: No database foreign keys or cascades: use foreignIdFor() without constrained().')
             ->identifier('innoge.migrationForeignKey')
             ->line($node->name->getStartLine())
             ->build()];

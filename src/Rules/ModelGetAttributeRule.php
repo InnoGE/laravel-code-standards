@@ -41,7 +41,7 @@ final class ModelGetAttributeRule implements Rule
             return [];
         }
 
-        return [RuleErrorBuilder::message("Read the attribute as a property (->{$attribute->value}) instead of getAttribute().")
+        return [RuleErrorBuilder::message("InnoGE: Read the attribute as a property (->{$attribute->value}) instead of getAttribute().")
             ->identifier('innoge.getAttribute')
             ->build()];
     }

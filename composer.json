@@ -1,6 +1,7 @@
 {
     "name": "innoge/laravel-code-standards",
     "description": "The InnoGE code standards for Laravel apps as PHPStan rules and a Rector set.",
+    "type": "phpstan-extension",
     "keywords": [
         "innoge",
         "laravel",
@@ -38,6 +39,13 @@
             "@analyse",
             "@test"
         ]
+    },
+    "extra": {
+        "phpstan": {
+            "includes": [
+                "extension.neon"
+            ]
+        }
     },
     "config": {
         "sort-packages": true

@@ -27,7 +27,7 @@ final class ProseCommentRule implements Rule
 
         foreach ($this->commentBlocks($scope->getFile()) as $line => $comment) {
             if ($this->hasSeveralSentences($comment)) {
-                $errors[] = RuleErrorBuilder::message('Comment has more than one sentence. Keep one for a constraint the code cannot express, or remove it.')
+                $errors[] = RuleErrorBuilder::message('InnoGE: Comment has more than one sentence. Keep one for a constraint the code cannot express, or remove it.')
                     ->identifier('innoge.proseComment')
                     ->line($line)
                     ->build();

@@ -24,7 +24,7 @@ final class MigrationDownRule implements Rule
             return [];
         }
 
-        return [RuleErrorBuilder::message('Migrations have no down() method, we only deploy forward.')
+        return [RuleErrorBuilder::message('InnoGE: Migrations have no down() method, we only deploy forward.')
             ->identifier('innoge.migrationDown')
             ->build()];
     }

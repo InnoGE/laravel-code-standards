@@ -18,52 +18,49 @@ The InnoGE code standards for Laravel apps, checked by PHPStan and fixed by Rect
 composer require --dev innoge/laravel-code-standards
 ```
 
-The standards run separately from your PHPStan level, so they also cover tests and migrations. Create
-`phpstan-standards.neon`:
+The rules are a PHPStan extension and run with your normal `phpstan analyse`. With
+[phpstan/extension-installer](https://github.com/phpstan/extension-installer) they load on their own, otherwise add the
+include to `phpstan.neon`. Add migrations and tests to the paths. The ignore entry keeps your PHPStan level out of the
+tests, so only these rules apply there:
 
 ```neon
 includes:
-    - vendor/innoge/laravel-code-standards/standards.neon
+    - vendor/innoge/laravel-code-standards/extension.neon
 
 parameters:
     paths:
         - app
         - database/migrations
         - tests
+
+    ignoreErrors:
+        -
+            message: '#^(?!InnoGE:)#'
+            path: tests/*
 ```
 
-Add the script and run it in `run-checks` and CI:
+Skip the ignore entry if you already analyse your tests.
 
-```json
-"standards": "@php vendor/bin/phpstan analyse -c phpstan-standards.neon"
-```
-
-Let Rector fix the string functions on `composer format`. It only rewrites calls that behave the same. In `rector.php`:
+Let your normal Rector run fix the string functions. It only rewrites calls that behave the same, and it imports class
+names. In `rector.php`:
 
 ```php
 ->withSets([__DIR__.'/vendor/innoge/laravel-code-standards/config/rector.php'])
-->withImportNames(importShortClasses: false)
 ```
 
 ## Existing projects
 
-Fix the strings with Rector first. Then add `- phpstan-standards-baseline.neon` to the `includes` and freeze the rest:
+Fix the strings first, then freeze the rest in your existing baseline:
 
 ```bash
-vendor/bin/rector process && vendor/bin/pint
-touch phpstan-standards-baseline.neon
-composer standards:baseline
+vendor/bin/rector process
+vendor/bin/rector process tests --config vendor/innoge/laravel-code-standards/config/rector.php
+vendor/bin/pint
+vendor/bin/phpstan analyse --generate-baseline
 ```
 
-```json
-"standards:baseline": "@php vendor/bin/phpstan analyse -c phpstan-standards.neon --generate-baseline phpstan-standards-baseline.neon --allow-empty-baseline"
-```
-
-Let CI regenerate the baseline, so it can only shrink. New violations and fixed ones that are still listed both fail:
-
-```bash
-composer standards:baseline && git diff --exit-code phpstan-standards-baseline.neon
-```
+PHPStan then fails on every new violation, and also when a fixed one is still in the baseline. Keep
+`reportUnmatchedIgnoredErrors` on its default `true` for that.
 
 ## Exceptions
 
