@@ -35,7 +35,9 @@ final class ModelGetAttributeRule implements Rule
             return [];
         }
 
-        if (! (new ObjectType('Illuminate\Database\Eloquent\Model'))->isSuperTypeOf($scope->getType($node->var))->yes()) {
+        $model = new ObjectType('Illuminate\Database\Eloquent\Model');
+
+        if (! $model->isSuperTypeOf($scope->getType($node->var))->yes() || $model->getClassReflection()?->hasNativeProperty($attribute->value)) {
             return [];
         }
 

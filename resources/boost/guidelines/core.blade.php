@@ -1,6 +1,6 @@
 ## InnoGE Code Standards
 
-These rules are enforced by `composer standards` and win over any other guideline in this file, including "Prefer PHPDoc blocks over inline comments".
+`composer standards` checks most of these rules. They win over any other guideline in this file, including "Prefer PHPDoc blocks over inline comments".
 
 - **Readable code first**: write code that reads like a sentence, the Laravel way, in as few lines as possible. Code is the single source of truth.
 - **Comments**: they cost lines and go stale, so rename or extract before you explain. Docblocks carry `@param`, `@return` and array shapes only. The one exception is a single sentence, inline or in a docblock, for a constraint the code cannot express: a legal rule, a third-party quirk, a decision that looks wrong without it. Docblocks that generate API docs are exempt.

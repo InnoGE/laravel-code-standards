@@ -6,48 +6,55 @@ namespace InnoGE\CodeStandards\Rules;
 
 use InnoGE\CodeStandards\NativeFunctions;
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Name;
+use PhpParser\NodeFinder;
 use PHPStan\Analyser\Scope;
+use PHPStan\Node\FileNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-/** @implements Rule<FuncCall> */
+/** @implements Rule<FileNode> */
 final class NativeFunctionRule implements Rule
 {
     public function getNodeType(): string
     {
-        return FuncCall::class;
+        return FileNode::class;
     }
 
     public function processNode(Node $node, Scope $scope): array
     {
-        if (! $node->name instanceof Name) {
-            return [];
+        $errors = [];
+
+        foreach ((new NodeFinder)->findInstanceOf($node->getNodes(), FuncCall::class) as $call) {
+            $function = $call->name instanceof Name ? $call->name->toLowerString() : '';
+            $strMethod = NativeFunctions::strMethodFor($call);
+            $collectionMethod = $this->checksLiteralList($function, $call) ? null : NativeFunctions::COLLECTION[$function] ?? null;
+
+            if ($strMethod !== null) {
+                $errors[] = RuleErrorBuilder::message("Use Str::{$strMethod}() instead of {$function}().")
+                    ->identifier('innoge.nativeString')
+                    ->line($call->getStartLine())
+                    ->build();
+            }
+
+            if ($collectionMethod !== null) {
+                $errors[] = RuleErrorBuilder::message("Use the Collection method {$collectionMethod}() instead of {$function}().")
+                    ->identifier('innoge.nativeArray')
+                    ->line($call->getStartLine())
+                    ->build();
+            }
         }
 
-        $function = $node->name->toLowerString();
-
-        if (isset(NativeFunctions::STRING[$function])) {
-            return [RuleErrorBuilder::message('Use Str::'.NativeFunctions::STRING[$function]."() instead of {$function}().")
-                ->identifier('innoge.nativeString')
-                ->build()];
-        }
-
-        if (! isset(NativeFunctions::COLLECTION[$function]) || $this->checksLiteralList($function, $node)) {
-            return [];
-        }
-
-        return [RuleErrorBuilder::message('Use the Collection method '.NativeFunctions::COLLECTION[$function]."() instead of {$function}().")
-            ->identifier('innoge.nativeArray')
-            ->build()];
+        return $errors;
     }
 
-    private function checksLiteralList(string $function, FuncCall $node): bool
+    private function checksLiteralList(string $function, FuncCall $call): bool
     {
-        return $function === 'in_array'
-            && ! $node->isFirstClassCallable()
-            && ($node->getArgs()[1] ?? null)?->value instanceof Array_;
+        $list = $call->args[1] ?? null;
+
+        return $function === 'in_array' && $list instanceof Arg && $list->value instanceof Array_;
     }
 }

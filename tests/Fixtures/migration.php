@@ -11,7 +11,13 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table): void {
             $table->foreignId('customer_id')->index();
             $table->foreignId('user_id')->constrained();
+            $this->addOrder($table);
         });
+    }
+
+    private function addOrder(Blueprint $table): void
+    {
+        $table->foreign('order_id')->references('id')->on('orders');
     }
 
     public function down(): void

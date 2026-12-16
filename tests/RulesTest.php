@@ -4,54 +4,70 @@ declare(strict_types=1);
 
 namespace InnoGE\CodeStandards\Tests;
 
-use PHPUnit\Framework\Attributes\DataProvider;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use InnoGE\CodeStandards\NativeFunctions;
 use PHPUnit\Framework\TestCase;
 
 final class RulesTest extends TestCase
 {
-    /** @return iterable<string, array{string, list<string>}> */
-    public static function fixtures(): iterable
-    {
-        yield 'native functions' => ['NativeFunctions.php', [
-            '3 innoge.nativeString', '4 innoge.nativeString', '6 innoge.nativeArray', '8 innoge.nativeArray',
-        ]];
-        yield 'getAttribute on models only' => ['GetAttribute.php', ['32 innoge.getAttribute']];
-        yield 'comments with more than one sentence' => ['Prose.php', ['3 innoge.proseComment', '18 innoge.proseComment']];
-        yield 'test file PHPUnit does not discover' => ['tests/ArchitectureTests.php', ['3 innoge.undiscoveredTestFile']];
-        yield 'discovered test file' => ['tests/ArchitectureTest.php', []];
-        yield 'helper file without tests' => ['tests/Pest.php', []];
-        yield 'migration' => ['migration.php', ['13 innoge.migrationForeignKey', '17 innoge.migrationDown']];
-    }
-
-    /** @param  list<string>  $expected */
-    #[DataProvider('fixtures')]
-    public function test_it_reports_the_expected_lines(string $fixture, array $expected): void
+    public function test_the_rules_report_the_expected_lines(): void
     {
         $root = dirname(__DIR__);
-        $json = shell_exec("{$root}/vendor/bin/phpstan analyse -c {$root}/standards.neon --no-progress --error-format=json {$root}/tests/Fixtures/{$fixture} 2>/dev/null");
-        $result = json_decode((string) $json, true);
+        $result = json_decode((string) shell_exec("{$root}/vendor/bin/phpstan analyse -c {$root}/standards.neon --no-progress --error-format=json {$root}/tests/Fixtures/*.php {$root}/tests/Fixtures/tests"), true);
 
         $this->assertSame([], $result['errors']);
 
-        $messages = array_merge(...array_column(array_values($result['files']), 'messages'));
-        usort($messages, fn (array $a, array $b): int => $a['line'] <=> $b['line']);
+        $reported = [];
 
-        $this->assertSame($expected, array_map(fn (array $message): string => "{$message['line']} {$message['identifier']}", $messages));
+        foreach ($result['files'] as $file => ['messages' => $messages]) {
+            foreach ($messages as $message) {
+                $reported[] = str_replace("{$root}/tests/Fixtures/", '', $file).":{$message['line']} {$message['identifier']}";
+            }
+        }
+
+        $this->assertEqualsCanonicalizing([
+            'NativeFunctions.php:3 innoge.nativeString',
+            'NativeFunctions.php:4 innoge.nativeString',
+            'NativeFunctions.php:6 innoge.nativeArray',
+            'NativeFunctions.php:8 innoge.nativeArray',
+            'NativeFunctions.php:10 innoge.nativeString',
+            'GetAttribute.php:32 innoge.getAttribute',
+            'Prose.php:3 innoge.proseComment',
+            'Prose.php:18 innoge.proseComment',
+            'Prose.php:32 innoge.proseComment',
+            'Prose.php:40 innoge.proseComment',
+            'ProseAtTheTop.php:2 innoge.proseComment',
+            'tests/ArchitectureTests.php:3 innoge.undiscoveredTestFile',
+            'tests/OrderTests.php:5 innoge.undiscoveredTestFile',
+            'tests/PresetTests.php:3 innoge.undiscoveredTestFile',
+            'migration.php:13 innoge.migrationForeignKey',
+            'migration.php:20 innoge.migrationForeignKey',
+            'migration.php:23 innoge.migrationDown',
+        ], $reported);
     }
 
-    public function test_the_rector_set_rewrites_string_functions(): void
+    public function test_every_suggested_method_exists_in_the_oldest_supported_laravel(): void
+    {
+        foreach (NativeFunctions::STRING as $method) {
+            $this->assertTrue(method_exists(Str::class, $method), "Str::{$method}()");
+        }
+
+        foreach (NativeFunctions::COLLECTION as $method) {
+            $this->assertTrue(method_exists(Collection::class, $method), "Collection::{$method}()");
+        }
+    }
+
+    public function test_the_rector_set_only_rewrites_calls_that_behave_the_same(): void
     {
         $root = dirname(__DIR__);
         $file = sys_get_temp_dir().'/innoge-standards-'.getmypid().'.php';
-        file_put_contents($file, "<?php\n\n\$a = trim(\$b, '/');\n\$c = str_replace('a', 'b', \$a);\n\$e = str_repeat(times: 2, string: 'x');\n\$d = mb_strlen(\$c);\n");
+        copy("{$root}/tests/Fixtures/Rector/before.php", $file);
 
-        shell_exec("{$root}/vendor/bin/rector process {$file} --config {$root}/config/rector.php --no-progress-bar --clear-cache 2>&1");
-        $rewritten = file_get_contents($file);
+        shell_exec("{$root}/vendor/bin/rector process {$file} --config {$root}/config/rector.php --no-progress-bar --clear-cache");
+        $rewritten = (string) file_get_contents($file);
         unlink($file);
 
-        $this->assertStringContainsString("Str::trim(\$b, '/')", $rewritten);
-        $this->assertStringContainsString("Str::replace('a', 'b', \$a)", $rewritten);
-        $this->assertStringContainsString('mb_strlen($c)', $rewritten);
-        $this->assertStringContainsString("str_repeat(times: 2, string: 'x')", $rewritten);
+        $this->assertStringEqualsFile("{$root}/tests/Fixtures/Rector/after.php", $rewritten);
     }
 }

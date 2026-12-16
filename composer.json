@@ -29,16 +29,8 @@
             "InnoGE\\CodeStandards\\": "src/"
         }
     },
-    "autoload-dev": {
-        "psr-4": {
-            "InnoGE\\CodeStandards\\Tests\\": "tests/"
-        },
-        "classmap": [
-            "tests/Fixtures"
-        ]
-    },
     "scripts": {
-        "analyse": "vendor/bin/phpstan analyse -c phpstan.neon",
+        "analyse": "vendor/bin/phpstan analyse",
         "format": "vendor/bin/pint",
         "test": "vendor/bin/phpunit",
         "run-checks": [

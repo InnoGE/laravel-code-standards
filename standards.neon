@@ -2,10 +2,12 @@
 parameters:
     customRulesetUsed: true
     reportUnmatchedIgnoredErrors: false
+    resultCachePath: %tmpDir%/innoge-standards.php
 
 rules:
     - InnoGE\CodeStandards\Rules\NativeFunctionRule
     - InnoGE\CodeStandards\Rules\ModelGetAttributeRule
     - InnoGE\CodeStandards\Rules\ProseCommentRule
     - InnoGE\CodeStandards\Rules\UndiscoveredTestFileRule
-    - InnoGE\CodeStandards\Rules\MigrationRule
+    - InnoGE\CodeStandards\Rules\MigrationDownRule
+    - InnoGE\CodeStandards\Rules\MigrationForeignKeyRule

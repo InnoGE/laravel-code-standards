@@ -7,6 +7,9 @@ namespace InnoGE\CodeStandards\Rules;
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Function_;
 use PhpParser\NodeFinder;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\FileNode;
@@ -29,10 +32,10 @@ final class UndiscoveredTestFileRule implements Rule
             return [];
         }
 
-        $test = (new NodeFinder)->findFirst($node->getNodes(), fn (Node $call): bool => $call instanceof FuncCall
-            && $call->name instanceof Name
-            && in_array($call->name->toLowerString(), self::TEST_FUNCTIONS, true)
-            && $call->getArgs() !== []);
+        $test = (new NodeFinder)->findFirst(
+            array_filter($node->getNodes(), fn (Node $statement): bool => ! $statement instanceof Function_),
+            fn (Node $candidate): bool => $this->isPestTest($candidate) || $this->isPhpUnitTest($candidate),
+        );
 
         if ($test === null) {
             return [];
@@ -42,5 +45,21 @@ final class UndiscoveredTestFileRule implements Rule
             ->identifier('innoge.undiscoveredTestFile')
             ->line($test->getStartLine())
             ->build()];
+    }
+
+    private function isPestTest(Node $node): bool
+    {
+        return $node instanceof FuncCall
+            && $node->name instanceof Name
+            && in_array($node->name->toLowerString(), self::TEST_FUNCTIONS, true)
+            && ($node->args !== [] || $node->name->toLowerString() === 'arch');
+    }
+
+    private function isPhpUnitTest(Node $node): bool
+    {
+        return $node instanceof Class_
+            && $node->extends !== null
+            && ! $node->isAbstract()
+            && array_filter($node->getMethods(), fn (ClassMethod $method): bool => str_starts_with($method->name->toLowerString(), 'test')) !== [];
     }
 }

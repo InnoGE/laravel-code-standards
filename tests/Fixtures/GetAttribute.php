@@ -31,5 +31,6 @@ function read(Customer $customer, Dom $dom, string $key): void
 {
     $customer->getAttribute('name');
     $customer->getAttribute($key);
+    $customer->getAttribute('table');
     $dom->getAttribute('href');
 }

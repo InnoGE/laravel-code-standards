@@ -5,7 +5,7 @@ quarter of them were these few patterns.
 
 | Rule | Identifier | Auto-fix |
 |---|---|---|
-| `Str::` instead of native string functions | `innoge.nativeString` | Rector |
+| `Str::` instead of native string functions | `innoge.nativeString` | Rector, where safe |
 | Collections instead of native array functions (`in_array()` on a literal list is fine) | `innoge.nativeArray` | |
 | Properties instead of `getAttribute('name')` on models | `innoge.getAttribute` | |
 | Comments and docblocks of more than one sentence | `innoge.proseComment` | |
@@ -25,7 +25,6 @@ The standards run separately from your PHPStan level, so they also cover tests a
 ```neon
 includes:
     - vendor/innoge/laravel-code-standards/standards.neon
-    - phpstan-standards-baseline.neon
 
 parameters:
     paths:
@@ -40,7 +39,7 @@ Add the script and run it in `run-checks` and CI:
 "standards": "@php vendor/bin/phpstan analyse -c phpstan-standards.neon"
 ```
 
-Let Rector fix the string functions on `composer format`. In `rector.php`:
+Let Rector fix the string functions on `composer format`. It only rewrites calls that behave the same. In `rector.php`:
 
 ```php
 ->withSets([__DIR__.'/vendor/innoge/laravel-code-standards/config/rector.php'])
@@ -49,18 +48,42 @@ Let Rector fix the string functions on `composer format`. In `rector.php`:
 
 ## Existing projects
 
-Fix the strings with Rector first, then freeze the rest once and let it only shrink:
+Fix the strings with Rector first. Then add `- phpstan-standards-baseline.neon` to the `includes` and freeze the rest:
 
 ```bash
-touch phpstan-standards-baseline.neon
 vendor/bin/rector process && vendor/bin/pint
-vendor/bin/phpstan analyse -c phpstan-standards.neon --generate-baseline phpstan-standards-baseline.neon
+touch phpstan-standards-baseline.neon
+composer standards:baseline
+```
+
+```json
+"standards:baseline": "@php vendor/bin/phpstan analyse -c phpstan-standards.neon --generate-baseline phpstan-standards-baseline.neon --allow-empty-baseline"
+```
+
+Let CI regenerate the baseline, so it can only shrink. New violations and fixed ones that are still listed both fail:
+
+```bash
+composer standards:baseline && git diff --exit-code phpstan-standards-baseline.neon
 ```
 
 ## Exceptions
 
-`Str::length()` counts characters and `Str::trim()` also removes unicode whitespace. Where bytes matter, keep the native
-function with `// @phpstan-ignore innoge.nativeString`. Docblocks that generate API docs (Scramble) are excluded by path:
+Rector leaves these calls to you, because the `Str` method behaves differently:
+
+- `strlen()`, `substr()`, `substr_count()`, `strpos()` and `strrev()` count bytes, `Str` counts characters. Change all
+  offsets of one calculation together, or none.
+- `str_contains()`, `str_starts_with()` and `str_ends_with()` with a variable needle: the native function returns `true`
+  for an empty needle, `Str` returns `false`.
+
+Where bytes matter, keep the native function with `// @phpstan-ignore innoge.nativeString`. `Str::trim()` also removes
+unicode whitespace and `Str::lower()` replaces invalid UTF-8. Where that matters, skip the file in `rector.php` too,
+because Rector ignores PHPStan comments:
+
+```php
+->withSkip([NativeStringToStrRector::class => [__DIR__.'/app/Support/LatinImport.php']])
+```
+
+Docblocks that generate API docs (Scramble) are excluded by path:
 
 ```neon
 parameters:
@@ -77,4 +100,5 @@ The package ships a Laravel Boost guideline with the same rules. Add `innoge/lar
 ## Not covered
 
 One-sentence comments that narrate the code, `foreach` loops a Collection could replace and `implode()`/`explode()`
-need judgement and stay with the reviewer.
+need judgement and stay with the reviewer. `getAttribute()` is only found when PHPStan knows the type, so calls on
+`$this->resource` or on relations can slip through.

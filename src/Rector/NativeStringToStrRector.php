@@ -6,14 +6,19 @@ namespace InnoGE\CodeStandards\Rector;
 
 use InnoGE\CodeStandards\NativeFunctions;
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\StaticCall;
-use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\Scalar\String_;
 use Rector\Rector\AbstractRector;
 
 final class NativeStringToStrRector extends AbstractRector
 {
+    private const array METHODS_COUNTING_CHARACTERS_INSTEAD_OF_BYTES = ['length', 'position', 'reverse', 'substr', 'substrCount'];
+
+    private const array METHODS_REJECTING_AN_EMPTY_NEEDLE = ['contains', 'endsWith', 'startsWith'];
+
     public function getNodeTypes(): array
     {
         return [FuncCall::class];
@@ -21,27 +26,33 @@ final class NativeStringToStrRector extends AbstractRector
 
     public function refactor(Node $node): ?Node
     {
-        if (! $node instanceof FuncCall || ! $node->name instanceof Name) {
-            return null;
-        }
+        $method = $node instanceof FuncCall ? NativeFunctions::strMethodFor($node) : null;
 
-        $method = NativeFunctions::STRING[$node->name->toLowerString()] ?? null;
-
-        if ($method === null || $this->hasNamedArguments($node)) {
+        if ($method === null || ! $this->behavesTheSame($method, $node->args)) {
             return null;
         }
 
         return new StaticCall(new FullyQualified('Illuminate\Support\Str'), $method, $node->args);
     }
 
-    private function hasNamedArguments(FuncCall $node): bool
+    /** @param  array<Node>  $arguments */
+    private function behavesTheSame(string $method, array $arguments): bool
     {
-        foreach ($node->args as $argument) {
-            if ($argument instanceof Node\Arg && $argument->name !== null) {
-                return true;
+        if (in_array($method, self::METHODS_COUNTING_CHARACTERS_INSTEAD_OF_BYTES, true)) {
+            return false;
+        }
+
+        foreach ($arguments as $argument) {
+            if ($argument instanceof Arg && $argument->name !== null) {
+                return false;
             }
         }
 
-        return false;
+        return ! in_array($method, self::METHODS_REJECTING_AN_EMPTY_NEEDLE, true) || $this->isNonEmptyString($arguments[1] ?? null);
+    }
+
+    private function isNonEmptyString(?Node $argument): bool
+    {
+        return $argument instanceof Arg && $argument->value instanceof String_ && $argument->value->value !== '';
     }
 }
