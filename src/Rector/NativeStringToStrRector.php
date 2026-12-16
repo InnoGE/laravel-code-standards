@@ -26,7 +26,11 @@ final class NativeStringToStrRector extends AbstractRector
 
     public function refactor(Node $node): ?Node
     {
-        $method = $node instanceof FuncCall ? NativeFunctions::strMethodFor($node) : null;
+        if (! $node instanceof FuncCall) {
+            return null;
+        }
+
+        $method = NativeFunctions::strMethodFor($node);
 
         if ($method === null || ! $this->behavesTheSame($method, $node->args)) {
             return null;
