@@ -1,0 +1,11 @@
+# Standalone run: only these rules, no PHPStan level, so it can cover tests and migrations too.
+parameters:
+    customRulesetUsed: true
+    reportUnmatchedIgnoredErrors: false
+
+rules:
+    - InnoGE\CodeStandards\Rules\NativeFunctionRule
+    - InnoGE\CodeStandards\Rules\ModelGetAttributeRule
+    - InnoGE\CodeStandards\Rules\ProseCommentRule
+    - InnoGE\CodeStandards\Rules\UndiscoveredTestFileRule
+    - InnoGE\CodeStandards\Rules\MigrationRule

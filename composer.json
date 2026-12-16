@@ -1,0 +1,53 @@
+{
+    "name": "innoge/laravel-code-standards",
+    "description": "The InnoGE code standards for Laravel apps as PHPStan rules and a Rector set.",
+    "keywords": [
+        "innoge",
+        "laravel",
+        "phpstan",
+        "rector",
+        "code-standards",
+        "dev"
+    ],
+    "homepage": "https://github.com/innoge/laravel-code-standards",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "phpstan/phpstan": "^2.1"
+    },
+    "require-dev": {
+        "illuminate/database": "^12.0||^13.0",
+        "laravel/pint": "^1.14",
+        "phpunit/phpunit": "^12.0||^13.0",
+        "rector/rector": "^2.1"
+    },
+    "suggest": {
+        "rector/rector": "Required to use the auto-fixing Rector set in config/rector.php."
+    },
+    "autoload": {
+        "psr-4": {
+            "InnoGE\\CodeStandards\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "InnoGE\\CodeStandards\\Tests\\": "tests/"
+        },
+        "classmap": [
+            "tests/Fixtures"
+        ]
+    },
+    "scripts": {
+        "analyse": "vendor/bin/phpstan analyse -c phpstan.neon",
+        "format": "vendor/bin/pint",
+        "test": "vendor/bin/phpunit",
+        "run-checks": [
+            "vendor/bin/pint --test",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
