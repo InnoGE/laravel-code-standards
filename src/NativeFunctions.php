@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace InnoGE\CodeStandards;
 
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Name;
+
 final class NativeFunctions
 {
-    /** Same argument order as the `Str` method, so Rector can rewrite the call. */
     public const array STRING = [
         'lcfirst' => 'lcfirst',
         'ltrim' => 'ltrim',
@@ -16,7 +18,6 @@ final class NativeFunctions
         'str_repeat' => 'repeat',
         'str_replace' => 'replace',
         'str_starts_with' => 'startsWith',
-        'str_word_count' => 'wordCount',
         'strlen' => 'length',
         'strpos' => 'position',
         'strrev' => 'reverse',
@@ -26,7 +27,6 @@ final class NativeFunctions
         'substr_count' => 'substrCount',
         'trim' => 'trim',
         'ucfirst' => 'ucfirst',
-        'ucwords' => 'ucwords',
     ];
 
     public const array COLLECTION = [
@@ -50,4 +50,12 @@ final class NativeFunctions
         'uksort' => 'sortKeysUsing',
         'usort' => 'sortBy',
     ];
+
+    public static function strMethodFor(FuncCall $call): ?string
+    {
+        $function = $call->name instanceof Name ? $call->name->toLowerString() : '';
+        $countsReplacements = $function === 'str_replace' && count($call->args) > 3;
+
+        return $countsReplacements ? null : self::STRING[$function] ?? null;
+    }
 }

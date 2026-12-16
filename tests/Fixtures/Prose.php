@@ -28,3 +28,20 @@ function typesOnly(): array
 
     return [$a, $b];
 }
+
+/**
+ * First paragraph (see below)
+ *
+ * Second paragraph {@see Foo}
+ */
+function paragraphs(): void {}
+
+flagged(
+    ['id' => 1], // First sentence. Second sentence.
+);
+
+// Frist gem. Art. 6 Abs. 1 DSGVO, gilt ab dem 1. Januar zzgl. Puffer
+$limits = [
+    'gross' => 1, // First item is gross.
+    'net' => 2, // Second item is net.
+];
