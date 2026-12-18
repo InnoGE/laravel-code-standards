@@ -87,7 +87,7 @@ final class EnumCaseCheckToMatchRector extends AbstractRector
             $listed[] = $case;
         }
 
-        return array_values(array_unique($listed));
+        return $listed === [] ? null : array_values(array_unique($listed));
     }
 
     /** @param  list<string>  $cases */

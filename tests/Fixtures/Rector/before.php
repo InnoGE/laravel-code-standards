@@ -56,6 +56,11 @@ enum UnitDriver: string
         return $this === self::DEFAULT || $this === self::Years;
     }
 
+    public function isNothing(): bool
+    {
+        return in_array($this, [], true);
+    }
+
     public function isLogged(): bool
     {
         return in_array($this, [self::Months], $this->log());
