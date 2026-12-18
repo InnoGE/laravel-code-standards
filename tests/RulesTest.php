@@ -18,6 +18,7 @@ final class RulesTest extends TestCase
     public function test_the_rules_report_the_expected_lines(): void
     {
         $root = dirname(__DIR__);
+        shell_exec("{$root}/vendor/bin/phpstan clear-result-cache -c {$root}/tests/Fixtures/phpstan.neon");
         $result = json_decode((string) shell_exec("{$root}/vendor/bin/phpstan analyse -c {$root}/tests/Fixtures/phpstan.neon --no-progress --error-format=json"), true);
 
         $this->assertSame([], $result['errors']);
@@ -50,6 +51,16 @@ final class RulesTest extends TestCase
             'migration.php:13 innoge.migrationForeignKey',
             'migration.php:20 innoge.migrationForeignKey',
             'migration.php:23 innoge.migrationDown',
+            'EnumMatch.php:11 innoge.enumMatch',
+            'EnumMatch.php:16 innoge.enumMatch',
+            'EnumMatch.php:21 innoge.enumMatch',
+            'EnumMatch.php:26 innoge.enumMatch',
+            'EnumMatch.php:30 innoge.enumMatch',
+            'EnumMatch.php:35 innoge.enumMatch',
+            'EnumMatch.php:45 innoge.enumMatch',
+            'EnumMatch.php:50 innoge.enumMatch',
+            'EnumMatch.php:65 innoge.nativeArray',
+            'EnumMatch.php:76 innoge.nativeArray',
         ], $reported);
     }
 
