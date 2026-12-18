@@ -6,6 +6,7 @@ The InnoGE code standards for Laravel apps, checked by PHPStan and fixed by Rect
 |---|---|---|
 | `Str::` instead of native string functions | `innoge.nativeString` | Rector, where safe |
 | Collections instead of native array functions (`in_array()` on a literal list is fine) | `innoge.nativeArray` | |
+| Exhaustive `match ($this)` instead of `in_array($this, …)` or `$this === self::A \|\| $this === self::B` in enums | `innoge.enumMatch` | Rector, for `return` |
 | Properties instead of `getAttribute('name')` on models | `innoge.getAttribute` | |
 | Comments and docblocks of more than one sentence | `innoge.proseComment` | |
 | Test files PHPUnit never discovers (`ArchitectureTests.php`) | `innoge.undiscoveredTestFile` | |
@@ -42,8 +43,8 @@ parameters:
 
 Skip the ignore entry if you already analyse your tests.
 
-Let your normal Rector run fix the string functions. It only rewrites calls that behave the same, and it imports class
-names. In `rector.php`:
+Let your normal Rector run fix the string functions and the enum checks. It only rewrites calls that behave the same,
+and it imports class names. In `rector.php`:
 
 ```php
 ->withSets([__DIR__.'/vendor/innoge/laravel-code-standards/config/rector.php'])
@@ -51,7 +52,7 @@ names. In `rector.php`:
 
 ## Existing projects
 
-Fix the strings first, then freeze the rest in your existing baseline:
+Fix the strings and enum checks first, then freeze the rest in your existing baseline:
 
 ```bash
 vendor/bin/rector process

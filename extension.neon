@@ -5,3 +5,4 @@ rules:
     - InnoGE\CodeStandards\Rules\UndiscoveredTestFileRule
     - InnoGE\CodeStandards\Rules\MigrationDownRule
     - InnoGE\CodeStandards\Rules\MigrationForeignKeyRule
+    - InnoGE\CodeStandards\Rules\EnumMatchRule

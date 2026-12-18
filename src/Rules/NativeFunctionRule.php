@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace InnoGE\CodeStandards\Rules;
 
+use InnoGE\CodeStandards\EnumCaseChecks;
 use InnoGE\CodeStandards\NativeFunctions;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Enum_;
 use PhpParser\NodeFinder;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\FileNode;
@@ -26,12 +28,18 @@ final class NativeFunctionRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
+        $finder = new NodeFinder;
         $errors = [];
+        $enumChecks = [];
 
-        foreach ((new NodeFinder)->findInstanceOf($node->getNodes(), FuncCall::class) as $call) {
+        foreach ($finder->findInstanceOf($node->getNodes(), Enum_::class) as $enum) {
+            array_push($enumChecks, ...array_filter(EnumCaseChecks::findInEnum($enum, FuncCall::class), EnumCaseChecks::isInArrayOnThis(...)));
+        }
+
+        foreach ($finder->findInstanceOf($node->getNodes(), FuncCall::class) as $call) {
             $function = $call->name instanceof Name ? $call->name->toLowerString() : '';
             $strMethod = NativeFunctions::strMethodFor($call);
-            $collectionMethod = $this->checksLiteralList($function, $call) ? null : NativeFunctions::COLLECTION[$function] ?? null;
+            $collectionMethod = $this->checksLiteralList($function, $call) || in_array($call, $enumChecks, true) ? null : NativeFunctions::COLLECTION[$function] ?? null;
 
             if ($strMethod !== null) {
                 $errors[] = RuleErrorBuilder::message("InnoGE: Use Str::{$strMethod}() instead of {$function}().")
