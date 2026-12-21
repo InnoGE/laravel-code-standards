@@ -84,17 +84,24 @@ has no helper and for `fake()`."
 
 ## Existing projects
 
-Fix the strings and enum checks first, then freeze the rest in your existing baseline:
+Let the tools fix what they can, then fix the rest by hand. Do not freeze violations in a baseline: a baseline hides
+them until someone touches the file, and the rules exist to keep that from happening.
 
 ```bash
 vendor/bin/rector process
 vendor/bin/rector process tests --config vendor/innoge/laravel-code-standards/config/rector.php
 vendor/bin/pint
-vendor/bin/phpstan analyse --generate-baseline
+vendor/bin/phpstan analyse
 ```
 
-PHPStan then fails on every new violation, and also when a fixed one is still in the baseline. Keep
-`reportUnmatchedIgnoredErrors` on its default `true` for that.
+What is usually left:
+
+- Native array functions: use the Collection method the message names (`collect($items)->keys()->all()`).
+- `down()` in merged migrations: delete the method. It never runs, because we only deploy forward, so the schema does
+  not change.
+- Foreign keys and cascades in merged migrations: before the first production deploy, remove them from the migration
+  and rebuild the other databases with `migrate:fresh`. After it, add a migration that drops the constraints. Either
+  way, find what the cascade deleted and delete it in the Action instead, with a test.
 
 ## Exceptions
 
