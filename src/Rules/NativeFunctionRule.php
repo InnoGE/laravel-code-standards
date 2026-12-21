@@ -21,6 +21,8 @@ use PHPStan\Rules\RuleErrorBuilder;
 /** @implements Rule<FileNode> */
 final class NativeFunctionRule implements Rule
 {
+    public function __construct(private bool $preferHelpers = false) {}
+
     public function getNodeType(): string
     {
         return FileNode::class;
@@ -42,7 +44,8 @@ final class NativeFunctionRule implements Rule
             $collectionMethod = $this->checksLiteralList($function, $call) || in_array($call, $enumChecks, true) ? null : NativeFunctions::COLLECTION[$function] ?? null;
 
             if ($strMethod !== null) {
-                $errors[] = RuleErrorBuilder::message("InnoGE: Use Str::{$strMethod}() instead of {$function}().")
+                $suggestion = $this->preferHelpers ? "str()->{$strMethod}()" : "Str::{$strMethod}()";
+                $errors[] = RuleErrorBuilder::message("InnoGE: Use {$suggestion} instead of {$function}().")
                     ->identifier('innoge.nativeString')
                     ->line($call->getStartLine())
                     ->build();
