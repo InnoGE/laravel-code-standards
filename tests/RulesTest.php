@@ -88,16 +88,40 @@ final class RulesTest extends TestCase
         }
     }
 
+    public function test_the_string_message_names_str_or_the_str_helper(): void
+    {
+        $root = dirname(__DIR__);
+        $firstMessage = function (string $config) use ($root): string {
+            shell_exec("{$root}/vendor/bin/phpstan clear-result-cache -c {$root}/tests/Fixtures/{$config}");
+            $result = json_decode((string) shell_exec("{$root}/vendor/bin/phpstan analyse -c {$root}/tests/Fixtures/{$config} {$root}/tests/Fixtures/NativeFunctions.php --no-progress --error-format=json"), true);
+
+            return $result['files']["{$root}/tests/Fixtures/NativeFunctions.php"]['messages'][0]['message'];
+        };
+
+        $this->assertSame('InnoGE: Use Str::trim() instead of trim().', $firstMessage('phpstan.neon'));
+        $this->assertSame('InnoGE: Use str()->trim() instead of trim().', $firstMessage('phpstan-helpers.neon'));
+    }
+
     public function test_the_rector_set_only_rewrites_calls_that_behave_the_same(): void
+    {
+        $this->assertRectorRewrites('config/rector.php', 'tests/Fixtures/Rector');
+    }
+
+    public function test_the_helpers_set_rewrites_mapped_facades_and_str_to_helpers(): void
+    {
+        $this->assertRectorRewrites('tests/Fixtures/Rector/Helpers/rector.php', 'tests/Fixtures/Rector/Helpers');
+    }
+
+    private function assertRectorRewrites(string $config, string $fixtures): void
     {
         $root = dirname(__DIR__);
         $file = sys_get_temp_dir().'/innoge-standards-'.getmypid().'.php';
-        copy("{$root}/tests/Fixtures/Rector/before.php", $file);
+        copy("{$root}/{$fixtures}/before.php", $file);
 
-        shell_exec("{$root}/vendor/bin/rector process {$file} --config {$root}/config/rector.php --no-progress-bar --clear-cache");
+        shell_exec("{$root}/vendor/bin/rector process {$file} --config {$root}/{$config} --no-progress-bar --clear-cache");
         $rewritten = (string) file_get_contents($file);
         unlink($file);
 
-        $this->assertStringEqualsFile("{$root}/tests/Fixtures/Rector/after.php", $rewritten);
+        $this->assertStringEqualsFile("{$root}/{$fixtures}/after.php", $rewritten);
     }
 }

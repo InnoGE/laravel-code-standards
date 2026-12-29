@@ -8,16 +8,27 @@ use InnoGE\CodeStandards\NativeFunctions;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
+use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\Rector\AbstractRector;
 
-final class NativeStringToStrRector extends AbstractRector
+final class NativeStringToStrRector extends AbstractRector implements ConfigurableRectorInterface
 {
     private const array METHODS_COUNTING_CHARACTERS_INSTEAD_OF_BYTES = ['length', 'padBoth', 'padLeft', 'padRight', 'position', 'reverse', 'substr', 'substrCount'];
 
     private const array METHODS_REJECTING_AN_EMPTY_NEEDLE = ['contains', 'endsWith', 'startsWith'];
+
+    private bool $useStrHelper = false;
+
+    /** @param  array{useStrHelper?: bool}  $configuration */
+    public function configure(array $configuration): void
+    {
+        $this->useStrHelper = $configuration['useStrHelper'] ?? false;
+    }
 
     public function getNodeTypes(): array
     {
@@ -36,7 +47,9 @@ final class NativeStringToStrRector extends AbstractRector
             return null;
         }
 
-        return new StaticCall(new FullyQualified('Illuminate\Support\Str'), $method, $node->args);
+        return $this->useStrHelper
+            ? new MethodCall(new FuncCall(new Name('str')), $method, $node->args)
+            : new StaticCall(new FullyQualified('Illuminate\Support\Str'), $method, $node->args);
     }
 
     /** @param  array<Node>  $arguments */

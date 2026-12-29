@@ -1,8 +1,23 @@
+parameters:
+    innoge:
+        preferHelpers: false
+
+parametersSchema:
+    innoge: structure([
+        preferHelpers: bool()
+    ])
+
 rules:
-    - InnoGE\CodeStandards\Rules\NativeFunctionRule
     - InnoGE\CodeStandards\Rules\ModelGetAttributeRule
     - InnoGE\CodeStandards\Rules\ProseCommentRule
     - InnoGE\CodeStandards\Rules\UndiscoveredTestFileRule
     - InnoGE\CodeStandards\Rules\MigrationDownRule
     - InnoGE\CodeStandards\Rules\MigrationForeignKeyRule
     - InnoGE\CodeStandards\Rules\EnumMatchRule
+
+services:
+    -
+        class: InnoGE\CodeStandards\Rules\NativeFunctionRule
+        arguments:
+            preferHelpers: %innoge.preferHelpers%
+        tags: [phpstan.rules.rule]

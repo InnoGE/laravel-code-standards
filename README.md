@@ -50,19 +50,58 @@ and it imports class names. In `rector.php`:
 ->withSets([__DIR__.'/vendor/innoge/laravel-code-standards/config/rector.php'])
 ```
 
+## Helpers instead of facades
+
+A project that prefers Laravel's helpers can opt in. Add the helpers set next to the normal one:
+
+```php
+->withSets([
+    __DIR__.'/vendor/innoge/laravel-code-standards/config/rector.php',
+    __DIR__.'/vendor/innoge/laravel-code-standards/config/rector-helpers.php',
+])
+```
+
+It rewrites `Auth::user()` to `auth()->user()` for `Auth`, `Cache`, `Config`, `Cookie`, `Lang` (`trans()`), `Log`
+(`logger()`), `Redirect`, `Request`, `Response`, `Session`, `URL`, `Validator` and `View`, `Str::lower($a)` to
+`str()->lower($a)`, and the string functions to `str()->trim($a)`. It leaves the test methods (`fake()`, `spy()`,
+`shouldReceive()` and friends) and methods only the facade has, like `Cookie::get()`. `DB`, `Route`, `Gate`, `Storage`,
+`Http`, `Event`, `Mail` and the other facades stay, because their fakes or helpers work differently.
+`FacadeToHelperRector` takes your own facade to helper map as configuration, the default is
+`FacadeToHelperRector::HELPERS`. Pint removes the facade imports that are no longer used.
+
+Let PHPStan suggest `str()->trim()` instead of `Str::trim()`:
+
+```neon
+parameters:
+    innoge:
+        preferHelpers: true
+```
+
+The Boost guideline keeps `Str::`. Override it with a copy in `.ai/guidelines/innoge/laravel-code-standards/core.blade.php`
+whose strings line reads: "**Strings and helpers**: `str()->trim()` instead of native functions and `Str::`, and
+`auth()`, `cache()`, `config()`, `session()` and the other helpers instead of their facades. Facades stay where Laravel
+has no helper and for `fake()`."
+
 ## Existing projects
 
-Fix the strings and enum checks first, then freeze the rest in your existing baseline:
+Let the tools fix what they can, then fix the rest by hand. Do not freeze violations in a baseline: a baseline hides
+them until someone touches the file, and the rules exist to keep that from happening.
 
 ```bash
 vendor/bin/rector process
 vendor/bin/rector process tests --config vendor/innoge/laravel-code-standards/config/rector.php
 vendor/bin/pint
-vendor/bin/phpstan analyse --generate-baseline
+vendor/bin/phpstan analyse
 ```
 
-PHPStan then fails on every new violation, and also when a fixed one is still in the baseline. Keep
-`reportUnmatchedIgnoredErrors` on its default `true` for that.
+What is usually left:
+
+- Native array functions: use the Collection method the message names (`collect($items)->keys()->all()`).
+- `down()` in merged migrations: delete the method. It never runs, because we only deploy forward, so the schema does
+  not change.
+- Foreign keys and cascades in merged migrations: before the first production deploy, remove them from the migration
+  and rebuild the other databases with `migrate:fresh`. After it, add a migration that drops the constraints. Either
+  way, find what the cascade deleted and delete it in the Action instead, with a test.
 
 ## Exceptions
 
